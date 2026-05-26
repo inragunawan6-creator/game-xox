@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game XOX Seru</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #2c3e50;
+            margin: 0;
+            color: white;
+        }
+        h1 { margin-bottom: 5px; color: #ecf0f1; }
+        #status {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #3498db;
+        }
+        /* Papan 3x3 */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 10px;
+            background-color: #34495e;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+        /* Kotak XOX */
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: #1abc9c;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            user-select: none;
+        }
+        .cell:hover {
+            background-color: #16a085;
+            transform: scale(1.02);
+        }
+        /* Warna khusus untuk X dan O agar kontras */
+        .x-color { color: #e74c3c; } /* Merah */
+        .o-color { color: #f1c40f; } /* Kuning */
+
+        /* Tombol Reset */
+        button {
+            margin-top: 25px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            background-color: #e67e22;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #d35400; }
+    </style>
+</head>
+<body>
+
+    <h1>Game XOX</h1>
+    <div id="status">Giliran: Pemain X</div>
+    
+    <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+
+    <button onclick="resetGame()">Main Lagi</button>
+
+    <script>
+        const cells = document.querySelectorAll('.cell');
+        const statusText = document.getElementById('status');
+        
+        let currentPlayer = "X";
+        let boardState = ["", "", "", "", "", "", "", "", ""];
+        let isGameActive = true;
+
+        // Kombinasi menang dalam indeks papan (0 sampai 8)
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Horizontal
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Vertikal
+            [0, 4, 8], [2, 4, 6]             // Diagonal
+        ];
+
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+
+        function handleCellClick(e) {
+            const clickedCell = e.target;
+            const clickedIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+            // Cegah klik jika kotak sudah terisi atau game sudah selesai
+            if (boardState[clickedIndex] !== "" || !isGameActive) return;
+
+            // Isi data internal dan visual
+            boardState[clickedIndex] = currentPlayer;
+            clickedCell.innerText = currentPlayer;
+            clickedCell.classList.add(currentPlayer === "X" ? "x-color" : "o-color");
+
+            checkResult();
+        }
+
+        function checkResult() {
+            let roundWon = false;
+
+            // Cek apakah ada kombinasi yang menang
+            for (let i = 0; i < winningConditions.length; i++) {
+                const [a, b, c] = winningConditions[i];
+                if (boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c]) {
+                    roundWon = true;
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                statusText.innerText = `Selamat! Pemain ${currentPlayer} MENANG! 🎉`;
+                statusText.style.color = "#2ecc71"; // Ganti teks jadi hijau
+                isGameActive = false;
+                return;
+            }
+
+            // Cek Seri (jika tidak ada kotak kosong lagi)
+            if (!boardState.includes("")) {
+                statusText.innerText = "Game SERI! 🤝";
+                statusText.style.color = "#bdc3c7";
+                isGameActive = false;
+                return;
+            }
+
+            // Ganti Giliran Pemain
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+            statusText.innerText = `Giliran: Pemain ${currentPlayer}`;
+        }
+
+        // Fungsi Reset Game
+        function resetGame() {
+            currentPlayer = "X";
+            boardState = ["", "", "", "", "", "", "", "", ""];
+            isGameActive = true;
+            statusText.innerText = "Giliran: Pemain X";
+            statusText.style.color = "#3498db";
+            
+            cells.forEach(cell => {
+                cell.innerText = "";
+                cell.classList.remove("x-color", "o-color");
+            });
+        }
+    </script>
+</body>
+</html>
